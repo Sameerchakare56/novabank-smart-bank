@@ -25,9 +25,9 @@ def generate_reference():
 
 
 def generate_card_number():
-    """Generate a realistic-looking demo virtual Visa-style card number (4532...)."""
+    """Generate a unique non-routable demo card number (9900...)."""
     while True:
-        groups = ['4532'] + [''.join(random.choices(string.digits, k=4)) for _ in range(3)]
+        groups = ['9900'] + [''.join(random.choices(string.digits, k=4)) for _ in range(3)]
         number = ' '.join(groups)
         if not VirtualCard.objects.filter(card_number=number).exists():
             return number

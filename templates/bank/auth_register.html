@@ -4,14 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Account · NovaBank</title>
+  <title>Create Demo Account · NovaBank Finance Simulator</title>
+  <meta name="description" content="Open-source educational Django personal finance and banking simulator using fake demo data. Not a real bank.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/bank.css' %}">
 </head>
 <body>
-  <div class="auth-page">
+  <div class="demo-banner">
+    <strong>Educational Demo Project:</strong> This is a portfolio banking simulator using fake data only. Do <strong>not</strong> enter real bank passwords or payment details.
+    <a href="https://github.com/Sameerchakare56/novabank-smart-bank" target="_blank" rel="noopener noreferrer">View Source on GitHub ↗</a>
+  </div>
+  <div class="auth-page auth-page-with-banner">
     <section class="auth-showcase">
       <div class="brand" style="border-bottom:none; padding:0; margin:0;">
         <div class="brand-mark">N</div>
@@ -32,7 +37,7 @@
       </div>
 
       <div style="font-size:12px; color:#94a3b8; position:relative; z-index:1;">
-        NovaBank · Demo Digital Banking Platform
+        Open-source Python &amp; Django simulator · <a href="https://github.com/Sameerchakare56/novabank-smart-bank" target="_blank" rel="noopener noreferrer" style="color:#93c5fd; text-decoration:underline;">github.com/Sameerchakare56/novabank-smart-bank</a>
       </div>
     </section>
 
@@ -83,7 +88,8 @@
               {% if form.password2.errors %}<span class="form-error">{{ form.password2.errors.0 }}</span>{% endif %}
             </div>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Open My Smart Bank</button>
+          <p class="form-help" style="margin:0; text-align:center;">Use a unique demo password — this app uses simulated funds only.</p>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Open My Demo Account</button>
         </form>
 
         <p style="text-align:center; margin:18px 0 0; font-size:13px; color:var(--text-muted);">

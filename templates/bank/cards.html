@@ -2,7 +2,7 @@
 {% load humanize %}
 {% block title %}Virtual Cards{% endblock %}
 {% block page_title %}Virtual Debit Cards{% endblock %}
-{% block page_subtitle %}Issue cards, reveal details securely, freeze instantly, and control limits{% endblock %}
+{% block page_subtitle %}Simulated demo cards for testing limits, freeze toggles, and UI controls — not valid for real payments{% endblock %}
 
 {% block content %}
 <div class="grid-1-2">
@@ -44,7 +44,7 @@
         <div>
           <div class="bank-card-top">
             <span class="bank-card-label">{{ card.label }}</span>
-            <span style="font-weight:800; font-style:italic; letter-spacing:0.05em;">VISA</span>
+            <span style="font-weight:700; font-size:11px; letter-spacing:0.12em; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,0.16);">DEMO CARD</span>
           </div>
           <div class="bank-card-chip"></div>
         </div>

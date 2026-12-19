@@ -20,7 +20,7 @@
         <div class="brand-mark">N</div>
         <div class="brand-text">
           <span class="brand-name">NovaBank</span>
-          <span class="brand-sub">Smart Banking</span>
+          <span class="brand-sub">Demo Finance Simulator</span>
         </div>
       </a>
 
@@ -85,6 +85,9 @@
             <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
             <div class="user-handle">@{{ request.user.username }}</div>
           </div>
+        </div>
+        <div class="sidebar-demo-note">
+          Educational Demo · Simulated Funds Only
         </div>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}

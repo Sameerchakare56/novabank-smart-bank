@@ -1067,6 +1067,41 @@ table.data-table tbody tr:hover {
   align-items: center;
 }
 
+/* Demo Project Disclaimer Banner */
+.demo-banner {
+  background: #fef3c7;
+  color: #78350f;
+  border-bottom: 1px solid #fcd34d;
+  padding: 9px 18px;
+  font-size: 12.5px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.demo-banner a {
+  color: #92400e;
+  font-weight: 700;
+  text-decoration: underline;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.auth-page-with-banner {
+  min-height: calc(100vh - 38px);
+}
+
+.sidebar-demo-note {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+}
+
 /* Auth Pages */
 .auth-page {
   min-height: 100vh;
