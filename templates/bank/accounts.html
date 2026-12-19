@@ -1,0 +1,81 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Accounts{% endblock %}
+{% block page_title %}Bank Accounts{% endblock %}
+{% block page_subtitle %}Total across all accounts: {{ currency }}{{ total_balance|floatformat:2|intcomma }}{% endblock %}
+
+{% block content %}
+<div class="grid-1-2">
+  <div class="card" style="align-self:start;">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Open New Account</h2>
+        <p class="card-subtitle">Create a Checking, High-Yield Savings, or Reserve account</p>
+      </div>
+    </div>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="{{ form.name.id_for_label }}">Account Nickname</label>
+        {{ form.name }}
+        {% if form.name.errors %}<span class="form-error">{{ form.name.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.account_type.id_for_label }}">Account Type</label>
+        {{ form.account_type }}
+        <span class="form-help">APY: Checking 0.50% · Savings 4.25% · Reserve 5.10%</span>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Open Account</button>
+    </form>
+  </div>
+
+  <div class="accounts-strip" style="grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); align-content:start;">
+    {% for acc in accounts %}
+    <div class="card {% if acc.is_frozen %}frozen{% endif %}" style="{% if acc.is_frozen %}opacity:0.8; background:#f1f5f9;{% endif %}">
+      <div class="account-tile-head">
+        <div>
+          <span class="badge {% if acc.account_type == 'SAVINGS' %}badge-green{% elif acc.account_type == 'INVESTMENT' %}badge-violet{% else %}badge-blue{% endif %}">{{ acc.get_account_type_display }}</span>
+          <h3 style="margin:8px 0 4px; font-size:17px;">{{ acc.name }}</h3>
+          <div class="account-num-row">
+            <span>{{ acc.account_number }}</span>
+            <button type="button" class="copy-btn" data-copy="{{ acc.account_number }}">Copy</button>
+          </div>
+        </div>
+        {% if acc.is_frozen %}
+        <span class="badge badge-amber">Frozen</span>
+        {% else %}
+        <span class="badge badge-green">{{ acc.apy }}% APY</span>
+        {% endif %}
+      </div>
+
+      <div style="margin:16px 0 12px;">
+        <div class="muted" style="font-size:11.5px; font-weight:600; text-transform:uppercase;">Available Balance</div>
+        <div style="font-size:28px; font-weight:800; letter-spacing:-0.03em;">{{ currency }}{{ acc.balance|floatformat:2|intcomma }}</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); padding:10px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <span>Spent this month: <strong>{{ currency }}{{ acc.monthly_spent|floatformat:2|intcomma }}</strong></span>
+        <span>{{ acc.txn_count }} txn{{ acc.txn_count|pluralize }}</span>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="{% url 'deposit' %}?account={{ acc.id }}" class="btn btn-success btn-sm">Deposit</a>
+        <a href="{% url 'transfer' %}?source={{ acc.id }}" class="btn btn-primary btn-sm">Transfer</a>
+        <a href="{% url 'transactions' %}?account={{ acc.id }}" class="btn btn-secondary btn-sm">Statement</a>
+        <form method="post" action="{% url 'account_toggle_freeze' acc.pk %}" style="margin-left:auto;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary btn-sm">
+            {% if acc.is_frozen %}Unfreeze{% else %}Freeze{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <div class="card empty-state">
+      <h3>No accounts found</h3>
+      <p>Use the form on the left to open your first NovaBank account.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

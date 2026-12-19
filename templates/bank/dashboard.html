@@ -1,0 +1,234 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Good day, {{ request.user.first_name|default:request.user.username }}{% endblock %}
+{% block page_subtitle %}Here is your smart financial snapshot for {% now "F Y" %}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'withdraw' %}" class="btn btn-secondary btn-sm hide-sm">− Expense</a>
+  <a href="{% url 'deposit' %}" class="btn btn-success btn-sm">+ Deposit</a>
+  <a href="{% url 'transfer' %}" class="btn btn-primary btn-sm">↗ Transfer</a>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Row -->
+<section class="kpi-grid">
+  <div class="kpi-card hero">
+    <div class="kpi-top">
+      <span class="kpi-label">Total Balance</span>
+      <div class="kpi-icon glass">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      </div>
+    </div>
+    <div class="kpi-value">{{ currency }}{{ total_balance|floatformat:2|intcomma }}</div>
+    <div class="kpi-meta">
+      <span class="badge badge-glass">{{ accounts|length }} account{{ accounts|length|pluralize }}</span>
+      <span>Net wealth: {{ currency }}{{ total_wealth|floatformat:2|intcomma }}</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Monthly Income</span>
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </div>
+    </div>
+    <div class="kpi-value">{{ currency }}{{ monthly_income|floatformat:2|intcomma }}</div>
+    <div class="kpi-meta">
+      <span class="badge badge-green">Inflow</span>
+      <span>Current month credits</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Monthly Spending</span>
+      <div class="kpi-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+      </div>
+    </div>
+    <div class="kpi-value">{{ currency }}{{ monthly_spending|floatformat:2|intcomma }}</div>
+    <div class="kpi-meta">
+      <span class="badge {% if budget_pct >= 90 %}badge-red{% elif budget_pct >= 75 %}badge-amber{% else %}badge-blue{% endif %}">{{ budget_pct }}% of budget</span>
+      <span>Savings rate: {{ savings_rate }}%</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Savings Goals</span>
+      <div class="kpi-icon violet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+      </div>
+    </div>
+    <div class="kpi-value">{{ currency }}{{ total_goal_saved|floatformat:2|intcomma }}</div>
+    <div class="kpi-meta">
+      <span class="badge badge-violet">{{ overall_goal_pct }}% reached</span>
+      <span>of {{ currency }}{{ total_goal_target|floatformat:0|intcomma }} target</span>
+    </div>
+  </div>
+</section>
+
+<!-- Cash Flow Chart & Spending Breakdown -->
+<section class="grid-2-1">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Cash Flow Overview</h2>
+        <p class="card-subtitle">Income vs. spending over the past 6 months</p>
+      </div>
+      <a href="{% url 'insights' %}" class="btn btn-secondary btn-sm">Full Analytics</a>
+    </div>
+    <div class="chart-wrap">
+      <canvas
+        id="cashflowChart"
+        data-labels="{{ cashflow_labels_json }}"
+        data-income="{{ cashflow_income_json }}"
+        data-spending="{{ cashflow_spending_json }}"
+        data-currency="{{ currency }}"
+      ></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Spending by Category</h2>
+        <p class="card-subtitle">This month's distribution</p>
+      </div>
+    </div>
+    {% if category_breakdown %}
+    <div class="chart-wrap sm">
+      <canvas
+        id="categoryChart"
+        data-labels="{{ cat_labels_json }}"
+        data-values="{{ cat_values_json }}"
+        data-currency="{{ currency }}"
+      ></canvas>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No spending yet</h3>
+      <p>Record an expense to see your category chart.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Accounts Strip -->
+<section class="card" style="margin-bottom:20px;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Your Accounts</h2>
+      <p class="card-subtitle">Instant access to balances, account numbers, and quick actions</p>
+    </div>
+    <a href="{% url 'accounts' %}" class="btn btn-secondary btn-sm">Manage Accounts</a>
+  </div>
+  <div class="accounts-strip">
+    {% for acc in accounts %}
+    <div class="account-tile {% if acc.is_frozen %}frozen{% endif %}">
+      <div class="account-tile-head">
+        <div>
+          <div class="account-name">{{ acc.name }}</div>
+          <div class="account-num-row">
+            <span>{{ acc.account_number }}</span>
+            <button type="button" class="copy-btn" data-copy="{{ acc.account_number }}">Copy</button>
+          </div>
+        </div>
+        {% if acc.is_frozen %}
+        <span class="badge badge-amber">Frozen</span>
+        {% else %}
+        <span class="badge badge-blue">{{ acc.apy }}% APY</span>
+        {% endif %}
+      </div>
+      <div class="account-balance">{{ currency }}{{ acc.balance|floatformat:2|intcomma }}</div>
+      <div class="account-actions">
+        <a href="{% url 'deposit' %}?account={{ acc.id }}" class="btn btn-secondary btn-sm">Deposit</a>
+        <a href="{% url 'transfer' %}?source={{ acc.id }}" class="btn btn-secondary btn-sm">Transfer</a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <p>No accounts yet. <a href="{% url 'accounts' %}">Open your first account</a>.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Recent Transactions & Smart Insights -->
+<section class="grid-2-1">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recent Transactions</h2>
+        <p class="card-subtitle">Latest activity across all accounts</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a href="{% url 'transactions_export' %}" class="btn btn-secondary btn-sm">Export CSV</a>
+        <a href="{% url 'transactions' %}" class="btn btn-secondary btn-sm">View All</a>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Transaction</th>
+            <th>Category</th>
+            <th>Account</th>
+            <th>Date</th>
+            <th class="text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for txn in recent_transactions %}
+          <tr>
+            <td>
+              <a href="{% url 'transaction_receipt' txn.pk %}" class="txn-title">{{ txn.counterparty|default:txn.get_transaction_type_display }}</a>
+              <div class="txn-sub">{{ txn.description|truncatechars:42 }}</div>
+            </td>
+            <td><span class="badge badge-slate">{{ txn.category }}</span></td>
+            <td class="muted">{{ txn.account.name }}</td>
+            <td class="muted">{{ txn.created_at|date:"M d, Y" }}</td>
+            <td class="text-right {% if txn.is_credit %}amount-pos{% else %}amount-neg{% endif %}">
+              {% if txn.is_credit %}+{% else %}−{% endif %}{{ currency }}{{ txn.amount|floatformat:2|intcomma }}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="empty-state">No transactions recorded yet. Try making a deposit!</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Smart Insights</h2>
+        <p class="card-subtitle">Automated tips from your spending</p>
+      </div>
+      <span class="badge badge-blue">Live</span>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+        <span class="muted">Monthly Budget Used</span>
+        <strong>{{ currency }}{{ monthly_spending|floatformat:0|intcomma }} / {{ currency }}{{ budget|floatformat:0|intcomma }}</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill {% if budget_pct >= 95 %}red{% elif budget_pct >= 75 %}amber{% else %}green{% endif %}" style="width:{{ budget_pct }}%;"></div>
+      </div>
+    </div>
+
+    <div class="insights-list">
+      {% for item in insights|slice:":4" %}
+      <div class="insight-item {{ item.level }}">
+        <div class="insight-title">{{ item.title }}</div>
+        <p class="insight-msg">{{ item.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

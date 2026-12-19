@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: novabank-smart-bank
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "python manage.py migrate --no-input && python manage.py seed_demo --if-empty && gunicorn cashier.wsgi:application --bind 0.0.0.0:$PORT --workers 2"
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: novabank-db
+          property: connectionString
+
+databases:
+  - name: novabank-db
+    plan: free
+    databaseName: novabank
+    user: novabank_user

@@ -1,0 +1,55 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Receipt {{ txn.reference_code }}{% endblock %}
+{% block page_title %}Transaction Receipt{% endblock %}
+{% block page_subtitle %}Official digital confirmation · {{ txn.reference_code }}{% endblock %}
+
+{% block topbar_actions %}
+  <button type="button" onclick="window.print()" class="btn btn-primary btn-sm no-print">Print / Save PDF</button>
+  <a href="{% url 'transactions' %}" class="btn btn-secondary btn-sm no-print">Back to Ledger</a>
+{% endblock %}
+
+{% block content %}
+<div class="receipt-card">
+  <div style="text-align:center; padding-bottom:22px; border-bottom:1px solid var(--border); margin-bottom:18px;">
+    <div class="brand-mark" style="margin:0 auto 12px;">N</div>
+    <span class="badge {% if txn.is_credit %}badge-green{% else %}badge-blue{% endif %}">Completed</span>
+    <div style="font-size:36px; font-weight:800; letter-spacing:-0.03em; margin:10px 0 4px; color:{% if txn.is_credit %}var(--success){% else %}var(--text){% endif %};">
+      {% if txn.is_credit %}+{% else %}−{% endif %}{{ currency }}{{ txn.amount|floatformat:2|intcomma }}
+    </div>
+    <div class="muted">{{ txn.get_transaction_type_display }} · {{ txn.category }}</div>
+  </div>
+
+  <div>
+    <div class="receipt-row">
+      <span class="muted">Reference ID</span>
+      <strong class="mono">{{ txn.reference_code }}</strong>
+    </div>
+    <div class="receipt-row">
+      <span class="muted">Date &amp; Time</span>
+      <strong>{{ txn.created_at|date:"F d, Y · H:i" }} UTC</strong>
+    </div>
+    <div class="receipt-row">
+      <span class="muted">Account</span>
+      <strong>{{ txn.account.name }} ({{ txn.account.account_number }})</strong>
+    </div>
+    <div class="receipt-row">
+      <span class="muted">Counterparty</span>
+      <strong>{{ txn.counterparty|default:"—" }}</strong>
+    </div>
+    <div class="receipt-row">
+      <span class="muted">Description</span>
+      <strong>{{ txn.description|default:"—" }}</strong>
+    </div>
+    <div class="receipt-row">
+      <span class="muted">Balance After</span>
+      <strong class="mono">{{ currency }}{{ txn.balance_after|floatformat:2|intcomma }}</strong>
+    </div>
+  </div>
+
+  <div class="no-print" style="display:flex; justify-content:center; gap:10px; margin-top:26px;">
+    <button type="button" onclick="window.print()" class="btn btn-primary">Print Receipt</button>
+    <a href="{% url 'transactions' %}" class="btn btn-secondary">Back to Transactions</a>
+  </div>
+</div>
+{% endblock %}

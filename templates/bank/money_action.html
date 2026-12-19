@@ -1,0 +1,70 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}{{ action_title }}{% endblock %}
+{% block page_title %}{{ action_title }}{% endblock %}
+{% block page_subtitle %}{{ action_subtitle }}{% endblock %}
+
+{% block content %}
+<div class="grid-1-2">
+  <div class="card" style="align-self:start;">
+    <h2 class="card-title" style="margin-bottom:14px;">Your Account Balances</h2>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      {% for acc in accounts %}
+      <div class="account-tile {% if acc.is_frozen %}frozen{% endif %}" style="padding:13px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="account-name">{{ acc.name }}</div>
+            <div class="mono muted">{{ acc.account_number }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800; font-size:15px;">{{ currency }}{{ acc.balance|floatformat:2|intcomma }}</div>
+            {% if acc.is_frozen %}<span class="badge badge-amber">Frozen</span>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">{{ action_title }}</h2>
+        <p class="card-subtitle">All balances update atomically with full audit history</p>
+      </div>
+    </div>
+
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="{{ form.account.id_for_label }}">{{ form.account.label }}</label>
+        {{ form.account }}
+        {% if form.account.errors %}<span class="form-error">{{ form.account.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.amount.id_for_label }}">Amount ({{ currency }})</label>
+          {{ form.amount }}
+          {% if form.amount.errors %}<span class="form-error">{{ form.amount.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.counterparty.id_for_label }}">{{ form.counterparty.label }}</label>
+        {{ form.counterparty }}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.description.id_for_label }}">Note / Description</label>
+        {{ form.description }}
+      </div>
+      <div style="display:flex; gap:10px; padding-top:4px;">
+        <button type="submit" class="btn {% if action_kind == 'deposit' %}btn-success{% else %}btn-primary{% endif %}">{{ button_label }}</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

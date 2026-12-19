@@ -1,0 +1,110 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Virtual Cards{% endblock %}
+{% block page_title %}Virtual Debit Cards{% endblock %}
+{% block page_subtitle %}Issue cards, reveal details securely, freeze instantly, and control limits{% endblock %}
+
+{% block content %}
+<div class="grid-1-2">
+  <div class="card" style="align-self:start;">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Issue Virtual Card</h2>
+        <p class="card-subtitle">Link a new virtual card to any account</p>
+      </div>
+    </div>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="{{ form.label.id_for_label }}">Card Label</label>
+        {{ form.label }}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.account.id_for_label }}">Linked Account</label>
+        {{ form.account }}
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.monthly_limit.id_for_label }}">Monthly Limit ({{ currency }})</label>
+          {{ form.monthly_limit }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.theme.id_for_label }}">Card Design</label>
+          {{ form.theme }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Issue New Card</button>
+    </form>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:18px; align-content:start;">
+    {% for card in cards %}
+    <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="bank-card {{ card.theme }} {% if card.is_frozen %}frozen{% endif %}">
+        <div>
+          <div class="bank-card-top">
+            <span class="bank-card-label">{{ card.label }}</span>
+            <span style="font-weight:800; font-style:italic; letter-spacing:0.05em;">VISA</span>
+          </div>
+          <div class="bank-card-chip"></div>
+        </div>
+
+        <div
+          id="card-num-{{ card.id }}"
+          class="bank-card-number"
+          data-masked="{{ card.masked_number }}"
+          data-full="{{ card.card_number }}"
+        >{{ card.masked_number }}</div>
+
+        <div class="bank-card-bottom">
+          <div>
+            <div style="opacity:0.7; text-transform:uppercase; font-size:9.5px;">Card Holder</div>
+            <div class="meta-val">{{ request.user.get_full_name|default:request.user.username|upper }}</div>
+          </div>
+          <div>
+            <div style="opacity:0.7; text-transform:uppercase; font-size:9.5px;">Expires</div>
+            <div class="meta-val">{{ card.expiry }}</div>
+          </div>
+          <div>
+            <div style="opacity:0.7; text-transform:uppercase; font-size:9.5px;">CVV</div>
+            <div id="card-cvv-{{ card.id }}" class="meta-val" data-full="{{ card.cvv }}">•••</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+          <span class="muted">Linked: <strong>{{ card.account.name }}</strong></span>
+          <span>{{ currency }}{{ card.spent_this_month|floatformat:0|intcomma }} / {{ currency }}{{ card.monthly_limit|floatformat:0|intcomma }}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill {% if card.limit_pct >= 90 %}red{% elif card.limit_pct >= 75 %}amber{% else %}{% endif %}" style="width:{{ card.limit_pct }}%;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" data-toggle-card="{{ card.id }}" data-revealed="false">Reveal Details</button>
+        <form method="post" action="{% url 'card_toggle_freeze' card.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn {% if card.is_frozen %}btn-success{% else %}btn-secondary{% endif %} btn-sm">
+            {% if card.is_frozen %}Unfreeze Card{% else %}Freeze Card{% endif %}
+          </button>
+        </form>
+      </div>
+
+      <form method="post" action="{% url 'card_update_limit' card.pk %}" style="display:flex; gap:8px; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
+        {% csrf_token %}
+        <span class="muted" style="font-size:12px; white-space:nowrap;">Limit ({{ currency }}):</span>
+        <input type="number" name="monthly_limit" step="10" min="10" value="{{ card.monthly_limit|floatformat:0 }}" class="form-input" style="padding:6px 9px; font-size:12.5px;">
+        <button type="submit" class="btn btn-primary btn-sm">Update</button>
+      </form>
+    </div>
+    {% empty %}
+    <div class="card empty-state">
+      <h3>No virtual cards yet</h3>
+      <p>Issue your first virtual card on the left.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

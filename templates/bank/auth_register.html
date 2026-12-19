@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account · NovaBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/bank.css' %}">
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-showcase">
+      <div class="brand" style="border-bottom:none; padding:0; margin:0;">
+        <div class="brand-mark">N</div>
+        <div class="brand-text">
+          <span class="brand-name">NovaBank</span>
+          <span class="brand-sub">Smart Digital Banking</span>
+        </div>
+      </div>
+
+      <div style="position:relative; z-index:1;">
+        <h2 class="auth-headline">Open your smart accounts in seconds.</h2>
+        <p class="auth-lead">Every new account automatically includes Checking, High-Yield Savings (4.25% APY), a virtual debit card, and $500.00 in demo starter funds.</p>
+        <div class="auth-features">
+          <div class="auth-feature"><span>🏦</span><span>Instant Smart Checking &amp; High-Yield Savings accounts</span></div>
+          <div class="auth-feature"><span>💳</span><span>Ready-to-use virtual debit card with spend limits</span></div>
+          <div class="auth-feature"><span>🎁</span><span>$500.00 welcome bonus (demo funds) to try transfers right away</span></div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:#94a3b8; position:relative; z-index:1;">
+        NovaBank · Demo Digital Banking Platform
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-box" style="max-width:470px;">
+        <h1>Create your account</h1>
+        <p class="sub">Start exploring NovaBank with $500.00 demo starter balance.</p>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:14px;">
+          <span>{{ form.non_field_errors.0 }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post" class="form-stack">
+          {% csrf_token %}
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<span class="form-error">{{ form.first_name.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<span class="form-error">{{ form.last_name.errors.0 }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}<span class="form-error">{{ form.username.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+            {{ form.email }}
+            {% if form.email.errors %}<span class="form-error">{{ form.email.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}<span class="form-error">{{ form.password1.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<span class="form-error">{{ form.password2.errors.0 }}</span>{% endif %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Open My Smart Bank</button>
+        </form>
+
+        <p style="text-align:center; margin:18px 0 0; font-size:13px; color:var(--text-muted);">
+          Already have an account? <a href="{% url 'login' %}" style="font-weight:600;">Sign in</a>
+        </p>
+      </div>
+    </section>
+  </div>
+  <script src="{% static 'js/bank.js' %}"></script>
+</body>
+</html>

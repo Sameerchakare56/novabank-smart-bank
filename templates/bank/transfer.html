@@ -1,0 +1,90 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Transfer Money{% endblock %}
+{% block page_title %}Transfer Money{% endblock %}
+{% block page_subtitle %}Move funds instantly between your accounts or to another NovaBank user{% endblock %}
+
+{% block content %}
+<div class="grid-1-2">
+  <div style="display:flex; flex-direction:column; gap:16px;">
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom:12px;">Your Accounts</h2>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        {% for acc in accounts %}
+        <div class="account-tile {% if acc.is_frozen %}frozen{% endif %}" style="padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="account-name">{{ acc.name }}</div>
+              <div class="mono muted">{{ acc.account_number }}</div>
+            </div>
+            <strong style="font-size:15px;">{{ currency }}{{ acc.balance|floatformat:2|intcomma }}</strong>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if other_accounts %}
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom:4px;">Quick Send Recipients</h2>
+      <p class="card-subtitle" style="margin-bottom:12px;">Click a recipient to auto-fill their account number</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        {% for rec in other_accounts %}
+        <button type="button" class="btn btn-secondary" style="justify-content:space-between; width:100%;" data-fill-recipient="{{ rec.account_number }}">
+          <span>{{ rec.user.get_full_name|default:rec.user.username }}</span>
+          <span class="mono muted">{{ rec.account_number }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card" style="align-self:start;">
+    <div class="segmented-tabs">
+      <button type="button" class="seg-tab active" data-transfer-mode="internal">Between My Accounts</button>
+      <button type="button" class="seg-tab" data-transfer-mode="external">Send to Another User</button>
+    </div>
+
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {{ form.mode }}
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.source_account.id_for_label }}">From Account</label>
+        {{ form.source_account }}
+        {% if form.source_account.errors %}<span class="form-error">{{ form.source_account.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="form-group" id="internal-dest-group">
+        <label class="form-label" for="{{ form.dest_account.id_for_label }}">To My Account</label>
+        {{ form.dest_account }}
+        {% if form.dest_account.errors %}<span class="form-error">{{ form.dest_account.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="form-group" id="external-dest-group" style="display:none;">
+        <label class="form-label" for="{{ form.recipient_account_number.id_for_label }}">Recipient Account Number</label>
+        {{ form.recipient_account_number }}
+        <span class="form-help">Format: NB-XXXX-XXXX</span>
+        {% if form.recipient_account_number.errors %}<span class="form-error">{{ form.recipient_account_number.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.amount.id_for_label }}">Amount ({{ currency }})</label>
+        {{ form.amount }}
+        {% if form.amount.errors %}<span class="form-error">{{ form.amount.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.description.id_for_label }}">Reference Note (optional)</label>
+        {{ form.description }}
+      </div>
+
+      <div style="display:flex; gap:10px; padding-top:4px;">
+        <button type="submit" class="btn btn-primary">Send Transfer Now</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

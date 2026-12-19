@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if transaction %}Edit{% else %}Add{% endif %} Transaction{% endblock %}
+{% block content %}
+<h1>{% if transaction %}Edit{% else %}Add{% endif %} Transaction</h1>
+<form method="post" class="needs-validation" novalidate>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-success">Save</button>
+  <a href="{% url 'transaction_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

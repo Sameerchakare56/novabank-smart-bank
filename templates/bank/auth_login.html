@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In · NovaBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/bank.css' %}">
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-showcase">
+      <div class="brand" style="border-bottom:none; padding:0; margin:0;">
+        <div class="brand-mark">N</div>
+        <div class="brand-text">
+          <span class="brand-name">NovaBank</span>
+          <span class="brand-sub">Smart Digital Banking</span>
+        </div>
+      </div>
+
+      <div style="position:relative; z-index:1;">
+        <h2 class="auth-headline">Banking made simple, visual, and smart.</h2>
+        <p class="auth-lead">Track every dollar, move money atomically between accounts, manage virtual cards, and get real-time financial insights in one clean dashboard.</p>
+        <div class="auth-features">
+          <div class="auth-feature">
+            <span>⚡</span>
+            <span>Instant internal &amp; peer-to-peer transfers with race-safe atomic ledgers</span>
+          </div>
+          <div class="auth-feature">
+            <span>📊</span>
+            <span>Live cash flow charts, category breakdowns, and CSV statement exports</span>
+          </div>
+          <div class="auth-feature">
+            <span>🎯</span>
+            <span>Smart savings goals, virtual debit cards, and automated spending alerts</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:#94a3b8; position:relative; z-index:1;">
+        Built with Python &amp; Django · Educational / Demo Banking Platform
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-box">
+        <h1>Welcome back</h1>
+        <p class="sub">Sign in to access your NovaBank dashboard.</p>
+
+        {% if messages %}
+        <div class="messages-stack">
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close">&times;</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:14px;">
+          <span>{{ form.non_field_errors.0 }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post" class="form-stack">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}<span class="form-error">{{ form.username.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% if form.password.errors %}<span class="form-error">{{ form.password.errors.0 }}</span>{% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Sign In to Dashboard</button>
+        </form>
+
+        {% if demo_exists %}
+        <div class="demo-callout">
+          <div>
+            <strong>Demo Account:</strong><br>
+            <span class="mono">demo</span> / <span class="mono">DemoBank@2026</span>
+          </div>
+          <button type="button" id="fill-demo-btn" class="btn btn-primary btn-sm">Auto-Fill</button>
+        </div>
+        {% endif %}
+
+        <p style="text-align:center; margin:20px 0 0; font-size:13px; color:var(--text-muted);">
+          New to NovaBank? <a href="{% url 'register' %}" style="font-weight:600;">Create an account</a>
+        </p>
+      </div>
+    </section>
+  </div>
+  <script src="{% static 'js/bank.js' %}"></script>
+</body>
+</html>

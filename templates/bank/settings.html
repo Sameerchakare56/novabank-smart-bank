@@ -1,0 +1,52 @@
+{% extends "bank/base_app.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+{% block page_subtitle %}Customize your display currency, monthly budget, and profile details{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:620px;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Profile &amp; Banking Preferences</h2>
+      <p class="card-subtitle">Changes take effect immediately across your dashboard and insights</p>
+    </div>
+  </div>
+
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+        {{ form.first_name }}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+        {{ form.last_name }}
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+      {{ form.email }}
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="{{ form.phone.id_for_label }}">Phone Number</label>
+      {{ form.phone }}
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.currency_symbol.id_for_label }}">Display Currency</label>
+        {{ form.currency_symbol }}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.monthly_budget.id_for_label }}">Monthly Spending Budget</label>
+        {{ form.monthly_budget }}
+        <span class="form-help">Used for budget progress bars &amp; smart alerts</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; padding-top:6px;">
+      <button type="submit" class="btn btn-primary">Save Settings</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

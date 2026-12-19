@@ -1,0 +1,110 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Savings Goals{% endblock %}
+{% block page_title %}Smart Savings Goals{% endblock %}
+{% block page_subtitle %}Saved {{ currency }}{{ total_saved|floatformat:2|intcomma }} of {{ currency }}{{ total_target|floatformat:2|intcomma }} ({{ overall_pct }}% overall progress){% endblock %}
+
+{% block content %}
+<div class="grid-1-2">
+  <div class="card" style="align-self:start;">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Create New Goal</h2>
+        <p class="card-subtitle">Set a target and fund it directly from any account</p>
+      </div>
+    </div>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="{{ form.name.id_for_label }}">Goal Name</label>
+        {{ form.name }}
+        {% if form.name.errors %}<span class="form-error">{{ form.name.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.target_amount.id_for_label }}">Target ({{ currency }})</label>
+          {{ form.target_amount }}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.target_date.id_for_label }}">Target Date</label>
+          {{ form.target_date }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.color.id_for_label }}">Accent Color</label>
+        {{ form.color }}
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Savings Goal</button>
+    </form>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px; align-content:start;">
+    {% for goal in goals %}
+    <div class="goal-card">
+      <div class="goal-head">
+        <div>
+          <div style="font-weight:700; font-size:16px; display:flex; align-items:center;">
+            <span class="goal-dot" style="background:{{ goal.color }};"></span>
+            {{ goal.name }}
+          </div>
+          <div class="muted" style="font-size:12px; margin-top:2px;">
+            {% if goal.target_date %}Target: {{ goal.target_date|date:"M d, Y" }}{% else %}Flexible timeline{% endif %}
+          </div>
+        </div>
+        {% if goal.is_completed %}
+        <span class="badge badge-green">Completed!</span>
+        {% else %}
+        <span class="badge badge-blue">{{ goal.progress_percent }}%</span>
+        {% endif %}
+      </div>
+
+      <div class="goal-amounts">
+        <span class="goal-saved">{{ currency }}{{ goal.current_amount|floatformat:2|intcomma }}</span>
+        <span class="muted">of {{ currency }}{{ goal.target_amount|floatformat:2|intcomma }}</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width:{{ goal.progress_percent }}%; background:{{ goal.color }};"></div>
+      </div>
+
+      <div class="muted" style="font-size:12px;">
+        {% if goal.is_completed %}
+          Goal achieved! You can keep it or withdraw funds anytime.
+        {% else %}
+          {{ currency }}{{ goal.remaining_amount|floatformat:2|intcomma }} left to reach your target.
+        {% endif %}
+      </div>
+
+      <form method="post" action="{% url 'goal_action' goal.pk %}" class="inline-action-form">
+        {% csrf_token %}
+        <select name="account_id" class="form-input" style="padding:7px 9px; font-size:12px;">
+          {% for acc in accounts %}
+          <option value="{{ acc.id }}">{{ acc.name }} ({{ currency }}{{ acc.balance|floatformat:0|intcomma }})</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="amount" step="0.01" min="0.01" placeholder="Amount" class="form-input" style="padding:7px 9px; font-size:12px;" required>
+        <button type="submit" name="action" value="contribute" class="btn btn-success btn-sm">Add</button>
+      </form>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border);">
+        <form method="post" action="{% url 'goal_action' goal.pk %}" style="display:flex; gap:6px; align-items:center;">
+          {% csrf_token %}
+          <input type="hidden" name="account_id" value="{{ accounts.0.id }}">
+          <input type="number" name="amount" step="0.01" min="0.01" max="{{ goal.current_amount }}" placeholder="Withdraw" class="form-input" style="width:92px; padding:5px 8px; font-size:11.5px;">
+          <button type="submit" name="action" value="withdraw" class="btn btn-secondary btn-sm">Withdraw</button>
+        </form>
+        <form method="post" action="{% url 'goal_delete' goal.pk %}" onsubmit="return confirm('Delete this goal? Saved funds will return to your first account.');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <div class="card empty-state">
+      <h3>No savings goals yet</h3>
+      <p>Create your first goal to start tracking your progress visually.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

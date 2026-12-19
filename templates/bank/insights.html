@@ -1,0 +1,132 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Smart Insights{% endblock %}
+{% block page_title %}Smart Financial Insights{% endblock %}
+{% block page_subtitle %}Rule-based spending intelligence, budget tracking, and cash flow analytics{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'settings' %}" class="btn btn-secondary btn-sm">Adjust Monthly Budget</a>
+{% endblock %}
+
+{% block content %}
+<section class="kpi-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));">
+  <div class="kpi-card">
+    <span class="kpi-label">Savings Rate</span>
+    <div class="kpi-value" style="color:{% if savings_rate >= 20 %}var(--success){% elif savings_rate >= 10 %}var(--primary){% else %}var(--warning){% endif %};">{{ savings_rate }}%</div>
+    <span class="kpi-meta">Target benchmark: 20%+</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Net Monthly Cash Flow</span>
+    <div class="kpi-value">{% if net_monthly >= 0 %}+{% endif %}{{ currency }}{{ net_monthly|floatformat:2|intcomma }}</div>
+    <span class="kpi-meta">Income minus spending</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Monthly Budget</span>
+    <div class="kpi-value">{{ currency }}{{ budget|floatformat:0|intcomma }}</div>
+    <span class="kpi-meta">{{ budget_pct }}% used this month</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Budget Remaining</span>
+    <div class="kpi-value">{{ currency }}{{ budget_remaining|floatformat:2|intcomma }}</div>
+    <span class="kpi-meta">Available before limit</span>
+  </div>
+</section>
+
+<section class="grid-2-1">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">6-Month Cash Flow Trend</h2>
+        <p class="card-subtitle">Compare monthly earnings and expenses</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas
+        id="cashflowChart"
+        data-labels="{{ cashflow_labels_json }}"
+        data-income="{{ cashflow_income_json }}"
+        data-spending="{{ cashflow_spending_json }}"
+        data-currency="{{ currency }}"
+      ></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Category Breakdown</h2>
+        <p class="card-subtitle">Current month spending share</p>
+      </div>
+    </div>
+    {% if category_breakdown %}
+    <div class="chart-wrap sm" style="margin-bottom:14px;">
+      <canvas
+        id="categoryChart"
+        data-labels="{{ cat_labels_json }}"
+        data-values="{{ cat_values_json }}"
+        data-currency="{{ currency }}"
+      ></canvas>
+    </div>
+    {% else %}
+    <div class="empty-state">No expenses recorded this month.</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Personalized Smart Alerts</h2>
+        <p class="card-subtitle">Computed automatically from your live banking data</p>
+      </div>
+    </div>
+    <div class="insights-list">
+      {% for item in insights %}
+      <div class="insight-item {{ item.level }}">
+        <div class="insight-title">{{ item.title }}</div>
+        <p class="insight-msg">{{ item.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Top Spending Categories</h2>
+        <p class="card-subtitle">Ranked by total spending this month</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Share</th>
+            <th class="text-right">Spent</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat in category_breakdown %}
+          <tr>
+            <td><strong>{{ cat.name }}</strong></td>
+            <td style="width:45%;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="progress-track" style="flex:1;">
+                  <div class="progress-fill" style="width:{{ cat.percent }}%;"></div>
+                </div>
+                <span class="muted" style="font-size:12px; width:40px;">{{ cat.percent }}%</span>
+              </div>
+            </td>
+            <td class="text-right amount-neg">{{ currency }}{{ cat.amount|floatformat:2|intcomma }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="empty-state">No categorized spending yet this month.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

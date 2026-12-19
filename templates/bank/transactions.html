@@ -1,0 +1,119 @@
+{% extends "bank/base_app.html" %}
+{% load humanize %}
+{% block title %}Transactions{% endblock %}
+{% block page_title %}Transactions Ledger{% endblock %}
+{% block page_subtitle %}Search, filter, inspect receipts, and export CSV statements{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'transactions_export' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-secondary btn-sm">↓ Export CSV</a>
+  <a href="{% url 'deposit' %}" class="btn btn-success btn-sm">+ Deposit</a>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:18px;">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label">Search</label>
+      <input type="text" name="q" value="{{ request.GET.q }}" class="form-input" placeholder="Description, reference, merchant...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Account</label>
+      <select name="account" class="form-input">
+        <option value="">All Accounts</option>
+        {% for acc in accounts %}
+        <option value="{{ acc.id }}" {% if request.GET.account == acc.id|stringformat:"s" %}selected{% endif %}>{{ acc.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select name="type" class="form-input">
+        <option value="">All Types</option>
+        {% for code, label in type_choices %}
+        <option value="{{ code }}" {% if request.GET.type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select name="category" class="form-input">
+        <option value="">All Categories</option>
+        {% for code, label in category_choices %}
+        <option value="{{ code }}" {% if request.GET.category == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">From Date</label>
+      <input type="date" name="start" value="{{ request.GET.start }}" class="form-input">
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'transactions' %}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+  <div class="kpi-card">
+    <span class="kpi-label">Filtered Inflows</span>
+    <div class="kpi-value" style="color:var(--success);">+{{ currency }}{{ total_in|floatformat:2|intcomma }}</div>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Filtered Outflows</span>
+    <div class="kpi-value">−{{ currency }}{{ total_out|floatformat:2|intcomma }}</div>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Net Change ({{ transactions|length }} items)</span>
+    <div class="kpi-value">{% if net_total >= 0 %}+{% endif %}{{ currency }}{{ net_total|floatformat:2|intcomma }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Reference</th>
+          <th>Transaction</th>
+          <th>Type</th>
+          <th>Category</th>
+          <th>Account</th>
+          <th class="text-right">Amount</th>
+          <th class="text-right">Balance After</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for txn in transactions %}
+        <tr>
+          <td class="muted" style="white-space:nowrap;">{{ txn.created_at|date:"M d, Y" }}</td>
+          <td class="mono">{{ txn.reference_code }}</td>
+          <td>
+            <div class="txn-title">{{ txn.counterparty|default:"—" }}</div>
+            <div class="txn-sub">{{ txn.description|truncatechars:46 }}</div>
+          </td>
+          <td>
+            <span class="badge {% if txn.is_credit %}badge-green{% else %}badge-slate{% endif %}">
+              {{ txn.get_transaction_type_display }}
+            </span>
+          </td>
+          <td><span class="badge badge-blue">{{ txn.category }}</span></td>
+          <td class="muted">{{ txn.account.name }}</td>
+          <td class="text-right {% if txn.is_credit %}amount-pos{% else %}amount-neg{% endif %}">
+            {% if txn.is_credit %}+{% else %}−{% endif %}{{ currency }}{{ txn.amount|floatformat:2|intcomma }}
+          </td>
+          <td class="text-right mono">{{ currency }}{{ txn.balance_after|floatformat:2|intcomma }}</td>
+          <td>
+            <a href="{% url 'transaction_receipt' txn.pk %}" class="btn btn-secondary btn-sm">Receipt</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="empty-state">No transactions matched your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

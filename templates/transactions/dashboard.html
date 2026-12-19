@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard - {{ today|date:"F Y" }}</h1>
+<div class="summary">
+  <div class="card">
+    <h2>Total Income</h2>
+    <p>${{ income }}</p>
+  </div>
+  <div class="card">
+    <h2>Total Expenses</h2>
+    <p>${{ expenses }}</p>
+  </div>
+  <div class="card">
+    <h2>Net Balance</h2>
+    <p>${{ net_balance }}</p>
+  </div>
+</div>
+<hr/>
+<h2>Recent Transactions</h2>
+<a href="{% url 'transaction_add' %}" class="btn">Add Transaction</a>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Amount</th>
+      <th>Type</th>
+      <th>Category</th>
+      <th>Description</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for txn in recent_transactions %}
+    <tr>
+      <td>{{ txn.date }}</td>
+      <td>${{ txn.amount }}</td>
+      <td>{{ txn.get_type_display }}</td>
+      <td>{% if txn.category %}{{ txn.category.name }}{% else %}-{% endif %}</td>
+      <td>{{ txn.description }}</td>
+      <td>
+        <a href="{% url 'transaction_edit' txn.pk %}">Edit</a> |
+        <a href="{% url 'transaction_delete' txn.pk %}">Delete</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No transactions yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
